@@ -1,5 +1,9 @@
 # Unreleased
 
+# v0.7.2 (01.12.2026)
+
+- Security: take the OIDC `nonce` and PKCE `code_verifier` only from the session, never from callback request params
+
 # v0.7.1 (26.04.2023)
 
 - Fix handling of JWKS response (https://github.com/omniauth/omniauth_openid_connect/pull/157)

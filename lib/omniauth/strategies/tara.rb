@@ -267,7 +267,8 @@ module OmniAuth
           client_auth_method: options.client_auth_method,
         }
 
-        token_request_params[:code_verifier] = params['code_verifier'] || session.delete('omniauth.pkce.verifier') if options.pkce
+        # RFC 7636: the verifier is known only to the client, never taken from the callback request
+        token_request_params[:code_verifier] = session.delete('omniauth.pkce.verifier') if options.pkce
 
         @access_token = client.access_token!(token_request_params)
         verify_id_token!(@access_token.id_token)
@@ -458,9 +459,11 @@ module OmniAuth
       def verify_id_token!(id_token)
         return unless id_token
 
+        # OIDC Core 3.1.3.7 (11): nonce must equal the one sent in the auth request, so session only;
+        # a missing session nonce (nil) fails verify! against any id_token carrying a nonce
         decode_id_token(id_token).verify!(issuer: options.issuer,
                                           client_id: client_options.identifier,
-                                          nonce: params['nonce'].presence || stored_nonce)
+                                          nonce: stored_nonce)
       end
 
       class CallbackError < StandardError
